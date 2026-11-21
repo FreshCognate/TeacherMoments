@@ -24,7 +24,6 @@ const setSlideToSubmittedMock = vi.fn();
 const setShouldStopNavigationMock = vi.fn();
 const getCurrentStageMock = vi.fn();
 const ensureCurrentStageMock = vi.fn();
-const getActiveSlideStemsMock = vi.fn();
 const isScenarioInPlayMock = vi.fn();
 const getCohortFromSearchParamsMock = vi.fn();
 const addModalMock = vi.fn();
@@ -54,7 +53,6 @@ vi.mock('~/modules/cohorts/helpers/getCohortFromSearchParams', () => ({ default:
 vi.mock('~/modules/stems/helpers/getRootStem', () => ({ default: () => getRootStemMock() }));
 vi.mock('~/core/dialogs/helpers/addModal', () => ({ default: (config, callback) => addModalMock(config, callback) }));
 vi.mock('~/core/cache/helpers/getCache', () => ({ default: (key) => getCacheMock(key) }));
-vi.mock('~/modules/slides/helpers/getActiveSlideStems', () => ({ default: (args) => getActiveSlideStemsMock(args) }));
 vi.mock('../helpers/triggerSlideFeedback', () => ({ default: (args) => triggerSlideFeedbackMock(args) }));
 vi.mock('~/modules/stems/helpers/triggerStemBranching', () => ({ default: (args) => triggerStemBranchingMock(args) }));
 vi.mock('~/modules/stems/helpers/getStemByRef', () => ({ default: (args) => getStemByRefMock(args) }));
@@ -95,7 +93,6 @@ describe('SlidePlayerContainer', () => {
     vi.clearAllMocks();
     getCurrentStageMock.mockReturnValue({ shouldStopNavigation: false });
     ensureCurrentStageMock.mockReturnValue({ shouldStopNavigation: false });
-    getActiveSlideStemsMock.mockReturnValue([]);
     setNavigationDetails();
     getStemNavigationDetailsMock.mockReturnValue({ hasChildStems: false, isLastSlideInStem: false });
     getNextSlideMock.mockReturnValue({ ref: 'next-slide' });
@@ -159,19 +156,18 @@ describe('SlidePlayerContainer', () => {
     // (no activeSlideRef), undefined (find misses), the ref-less CONSENT/SUMMARY
     // synthetic slides, or a real slide. The container must tolerate all of them.
     const cases = [
-      { name: 'null (no active slide ref)', activeSlide: null, expectedRef: undefined },
-      { name: 'undefined (active slide ref matched no slide)', activeSlide: undefined, expectedRef: undefined },
-      { name: 'ref-less CONSENT synthetic slide', activeSlide: { _id: 'CONSENT_SLIDE', slideType: 'CONSENT' }, expectedRef: undefined },
-      { name: 'ref-less SUMMARY synthetic slide', activeSlide: { _id: 'SUMMARY_SLIDE', slideType: 'SUMMARY' }, expectedRef: undefined },
-      { name: 'a real slide', activeSlide: { ref: 'slide-1', slideType: 'CONTENT' }, expectedRef: 'slide-1' }
+      { name: 'null (no active slide ref)', activeSlide: null },
+      { name: 'undefined (active slide ref matched no slide)', activeSlide: undefined },
+      { name: 'ref-less CONSENT synthetic slide', activeSlide: { _id: 'CONSENT_SLIDE', slideType: 'CONSENT' } },
+      { name: 'ref-less SUMMARY synthetic slide', activeSlide: { _id: 'SUMMARY_SLIDE', slideType: 'SUMMARY' } },
+      { name: 'a real slide', activeSlide: { ref: 'slide-1', slideType: 'CONTENT' } }
     ];
 
-    cases.forEach(({ name, activeSlide, expectedRef }) => {
-      it(`does not crash and resolves stems for ${name}`, () => {
+    cases.forEach(({ name, activeSlide }) => {
+      it(`does not crash for ${name}`, () => {
         expect(() => {
           render(<SlidePlayerContainer {...buildProps({ activeSlide })} />);
         }).not.toThrow();
-        expect(getActiveSlideStemsMock).toHaveBeenCalledWith({ activeSlideRef: expectedRef });
       });
     });
   });

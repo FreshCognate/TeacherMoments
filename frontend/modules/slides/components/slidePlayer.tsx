@@ -12,19 +12,16 @@ import getSlideFeedbackResponses from '~/modules/run/helpers/getSlideFeedbackRes
 import Title from '~/uikit/content/components/title';
 import getSlideStatus from '~/modules/run/helpers/getSlideStatus';
 import { Scenario } from '~/modules/scenarios/scenarios.types';
-import { Stem } from '~/modules/stems/stems.types';
 import { ActiveSlide, SlideAction } from '../slides.types';
 
 const SlidePlayer = ({
   scenario,
   activeSlide,
   activeBlocks,
-  activeSlideStems,
   navigateTo,
   run = {},
   isLoading,
   isMenuOpen,
-  hasPrompts,
   primaryAction,
   secondaryAction,
   onActionClicked,
@@ -35,12 +32,10 @@ const SlidePlayer = ({
   scenario: Scenario,
   activeSlide?: ActiveSlide | null,
   activeBlocks: any[],
-  activeSlideStems: Stem[],
   navigateTo: ({ slideRef }: { slideRef: string }) => void,
   run?: any,
   isLoading: boolean,
   isMenuOpen: boolean,
-  hasPrompts: boolean,
   slideStage?: any,
   primaryAction?: SlideAction,
   secondaryAction?: SlideAction,
@@ -115,12 +110,8 @@ const SlidePlayer = ({
         )}
       </div>
       <SlidePlayerNavigation
-        activeSlide={activeSlide}
-        navigateTo={navigateTo}
         primaryAction={primaryAction}
-        activeSlideStems={activeSlideStems}
         secondaryAction={secondaryAction}
-        hasPrompts={hasPrompts}
         onActionClicked={onActionClicked}
       />
     </div >

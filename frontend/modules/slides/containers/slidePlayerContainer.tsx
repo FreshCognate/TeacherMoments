@@ -20,7 +20,6 @@ import setSlideToSubmitted from '~/modules/run/helpers/setSlideToSubmitted';
 import setScenarioToArchived from '~/modules/run/helpers/setScenarioToArchived';
 import isScenarioInPlay from '~/modules/scenarios/helpers/isScenarioInPlay';
 import getCohortFromSearchParams from '~/modules/cohorts/helpers/getCohortFromSearchParams';
-import getActiveSlideStems from '../helpers/getActiveSlideStems';
 import getIsRecordingAudio from '~/modules/run/helpers/getIsRecordingAudio';
 import { Scenario } from '~/modules/scenarios/scenarios.types';
 import { ActiveSlide, Slide, SlideAction } from '../slides.types';
@@ -357,23 +356,18 @@ class SlidePlayerContainer extends Component<SlidePlayerContainerProps, SlidePla
     const slideStage = getCurrentStage();
 
     const {
-      hasPrompts,
       primaryAction,
       secondaryAction,
     } = this.getNavigationDetails();
-
-    const activeSlideStems = getActiveSlideStems({ activeSlideRef: activeSlide?.ref });
 
     return (
       <SlidePlayer
         scenario={scenario}
         activeSlide={activeSlide}
         activeBlocks={activeBlocks}
-        activeSlideStems={activeSlideStems}
         run={this.props.run.data}
         isLoading={this.state.isLoading}
         isMenuOpen={isMenuOpen}
-        hasPrompts={hasPrompts}
         navigateTo={this.navigateTo}
         slideStage={slideStage}
         primaryAction={primaryAction}
