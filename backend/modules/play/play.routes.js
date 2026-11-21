@@ -79,6 +79,7 @@ export default [{
         isComplete: Joi.boolean(),
         isSubmitted: Joi.boolean(),
         slideRef: Joi.string(),
+        stemRef: Joi.string().allow(null),
         startedAt: Joi.date(),
         completedAt: Joi.date(),
         timeSpentMs: Joi.number(),
@@ -86,6 +87,21 @@ export default [{
         feedbackResponses: Joi.array(),
         shouldStopNavigation: Joi.boolean(),
         navigateToSlide: Joi.string(),
+        stemNavigation: Joi.object({
+          navigateToStemRef: Joi.string(),
+          branchingOptionId: Joi.string().allow(null),
+          method: Joi.string().valid('CONDITION', 'CONDITIONLESS', 'DEFAULT'),
+          items: Joi.array().items({
+            blockRef: Joi.string(),
+            blockType: Joi.string(),
+            conditions: Joi.array().items({
+              conditionId: Joi.string(),
+              branchingOptionId: Joi.string(),
+              score: Joi.number(),
+              reasoning: Joi.string().allow(null, '')
+            })
+          })
+        }),
         triggersByRef: Joi.object(),
         status: Joi.string().allow(null)
       }),

@@ -68,6 +68,62 @@ describe('updateUsersRunByScenarioId (in-memory mongo)', () => {
     expect(stored.totalTimeSpentMs).toBe(15000);
   });
 
+  it('stores the stem and stem navigation on each stage', async () => {
+    const { run, scenario, user } = await seedRun({});
+    const stemRef = new mongoose.Types.ObjectId();
+    const navigateToStemRef = new mongoose.Types.ObjectId();
+    const branchingOptionId = new mongoose.Types.ObjectId();
+    const blockRef = new mongoose.Types.ObjectId();
+    const conditionId = new mongoose.Types.ObjectId();
+
+    await updateUsersRunByScenarioId(
+      {
+        scenarioId: scenario,
+        update: {
+          stages: [
+            { slideRef: 'CONSENT', stemRef: null },
+            {
+              slideRef: 'slide-a',
+              stemRef: String(stemRef),
+              stemNavigation: {
+                navigateToStemRef: String(navigateToStemRef),
+                branchingOptionId: String(branchingOptionId),
+                method: 'CONDITION',
+                items: [{
+                  blockRef: String(blockRef),
+                  blockType: 'INPUT_PROMPT',
+                  conditions: [{
+                    conditionId: String(conditionId),
+                    branchingOptionId: String(branchingOptionId),
+                    score: 0.92,
+                    reasoning: 'The user describes speaking to the student privately.'
+                  }]
+                }]
+              }
+            }
+          ]
+        }
+      },
+      {},
+      { models: db.models, user: { _id: user } }
+    );
+
+    const stored = await db.models.Run.findById(run._id).lean();
+    expect(stored.stages[0].stemRef).toBeNull();
+    expect(stored.stages[0].stemNavigation).toBeUndefined();
+    expect(String(stored.stages[1].stemRef)).toBe(String(stemRef));
+    expect(String(stored.stages[1].stemNavigation.navigateToStemRef)).toBe(String(navigateToStemRef));
+    expect(String(stored.stages[1].stemNavigation.branchingOptionId)).toBe(String(branchingOptionId));
+    expect(stored.stages[1].stemNavigation.method).toBe('CONDITION');
+    const storedItem = stored.stages[1].stemNavigation.items[0];
+    expect(String(storedItem.blockRef)).toBe(String(blockRef));
+    expect(storedItem.blockType).toBe('INPUT_PROMPT');
+    expect(String(storedItem.conditions[0].conditionId)).toBe(String(conditionId));
+    expect(String(storedItem.conditions[0].branchingOptionId)).toBe(String(branchingOptionId));
+    expect(storedItem.conditions[0].score).toBe(0.92);
+    expect(storedItem.conditions[0].reasoning).toBe('The user describes speaking to the student privately.');
+  });
+
   it('stamps updatedAt and updatedBy on every update', async () => {
     const { run, scenario, user } = await seedRun({});
 

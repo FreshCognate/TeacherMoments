@@ -1,4 +1,22 @@
-import mongoose from 'mongoose';
+import mongoose, { Schema } from 'mongoose';
+
+const stemNavigationSchema = new Schema({
+  navigateToStemRef: { type: mongoose.Schema.Types.ObjectId },
+  branchingOptionId: { type: mongoose.Schema.Types.ObjectId },
+  method: { type: String, enum: ['CONDITION', 'CONDITIONLESS', 'DEFAULT'] },
+  items: [{
+    _id: false,
+    blockRef: { type: mongoose.Schema.Types.ObjectId },
+    blockType: { type: String },
+    conditions: [{
+      _id: false,
+      conditionId: { type: mongoose.Schema.Types.ObjectId },
+      branchingOptionId: { type: mongoose.Schema.Types.ObjectId },
+      score: { type: Number },
+      reasoning: { type: String }
+    }]
+  }]
+}, { _id: false });
 
 const schema = {
   type: { type: String, default: 'run' },
@@ -10,6 +28,7 @@ const schema = {
     isComplete: { type: Boolean, default: false },
     isSubmitted: { type: Boolean, default: false },
     slideRef: { type: String, required: true },
+    stemRef: { type: mongoose.Schema.Types.ObjectId, default: null },
     startedAt: { type: Date },
     completedAt: { type: Date },
     timeSpentMs: { type: Number },
@@ -29,7 +48,8 @@ const schema = {
       }
     },
     triggersByRef: {},
-    navigateToSlide: { type: mongoose.Schema.Types.ObjectId }
+    navigateToSlide: { type: mongoose.Schema.Types.ObjectId },
+    stemNavigation: { type: stemNavigationSchema }
   }],
   totalTimeSpentMs: { type: Number },
   isArchived: { type: Boolean, default: false },
