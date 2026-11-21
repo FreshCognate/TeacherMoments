@@ -16,6 +16,7 @@ import navigateTo from "~/modules/run/helpers/navigateTo";
 import getStemByRef from "./getStemByRef";
 import getConditionlessStems from "./getConditionlessStems";
 import getStemErrors from "./getStemErrors";
+import { StemNavigation, StemNavigationMethod } from "~/modules/run/runs.types";
 
 
 export default async ({ stem, slide, router }: { stem: Stem, slide: Slide, router: any }) => {
@@ -155,7 +156,7 @@ export default async ({ stem, slide, router }: { stem: Stem, slide: Slide, route
     }
   }
 
-  const branchingOptions = map(items, (item) => {
+  const stemNavigationItems = map(items, (item) => {
     return {
       blockRef: item.blockRef,
       blockType: item.blockType,
@@ -170,8 +171,6 @@ export default async ({ stem, slide, router }: { stem: Stem, slide: Slide, route
     }
   });
 
-  // TODO - we need to set the slide stem navigation
-
   const matchedItem = orderBy(matchedItems, 'score', 'desc')[0];
 
   setSlideStatus(null);
@@ -181,23 +180,40 @@ export default async ({ stem, slide, router }: { stem: Stem, slide: Slide, route
   const conditionlessStem = getConditionlessStems({ stem })[0];
 
   let targetStem: Stem | null = null;
+  let method: StemNavigationMethod | null = null;
 
   if (matchedItem) {
     targetStem = getStemByRef({ ref: matchedItem.stemRef });
+    method = 'CONDITION';
   } else if (conditionlessStem) {
     targetStem = conditionlessStem;
+    method = 'CONDITIONLESS';
   } else if (stem.defaultBranchingStemRef) {
     targetStem = getStemByRef({ ref: stem.defaultBranchingStemRef });
+    method = 'DEFAULT';
   }
 
-  if (!targetStem) return;
+  if (!targetStem || !method) return;
 
   const slides = getCache('slides').data;
   const firstSlideOfStem = find(slides, { stemRef: targetStem.ref });
 
   if (!firstSlideOfStem) return;
 
-  setSlideNavigation({ slideRef: firstSlideOfStem.ref, stemRef: targetStem.ref });
+  const targetBranchingOption = find(stem.branchingOptions, { stemRef: targetStem.ref });
+
+  const stemNavigation: StemNavigation = {
+    navigateToStemRef: targetStem.ref,
+    branchingOptionId: targetBranchingOption?._id || null,
+    method,
+    items: stemNavigationItems
+  };
+
+  setSlideNavigation({
+    slideRef: firstSlideOfStem.ref,
+    stemRef: targetStem.ref,
+    stemNavigation
+  });
   navigateTo({ slideRef: firstSlideOfStem.ref, router });
 
 }

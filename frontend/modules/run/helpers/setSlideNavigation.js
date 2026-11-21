@@ -6,7 +6,7 @@ import getScenarioDetails from "./getScenarioDetails";
 import isScenarioInPlay from "~/modules/scenarios/helpers/isScenarioInPlay";
 import getActiveStemRef from "~/modules/stems/helpers/getActiveStemRef";
 
-export default ({ slideRef, stemRef }) => {
+export default ({ slideRef, stemRef, stemNavigation }) => {
   const run = getCache('run');
   const { activeSlideRef } = getScenarioDetails();
 
@@ -14,7 +14,7 @@ export default ({ slideRef, stemRef }) => {
   const currentStage = find(stages, { slideRef: activeSlideRef });
 
   currentStage.navigateToSlide = slideRef;
-
+  currentStage.stemNavigation = stemNavigation;
 
   if (isScenarioInPlay()) {
     return run.mutate({ stages }, { method: 'put' });

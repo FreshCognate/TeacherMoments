@@ -15,6 +15,16 @@ const seed = (key, data) => {
 describe('createStageForSlide', () => {
   beforeEach(() => {
     seed('blocks', []);
+    seed('slides', [{ ref: 'slide-1', stemRef: 'stem-1' }]);
+  });
+
+  it('stores the stem the slide belongs to', () => {
+    expect(createStageForSlide('slide-1').stemRef).toBe('stem-1');
+  });
+
+  it('stores no stem for the consent and summary slides', () => {
+    expect(createStageForSlide('CONSENT').stemRef).toBeNull();
+    expect(createStageForSlide('SUMMARY').stemRef).toBeNull();
   });
 
   it('returns a stage with default tracking for each block on the slide', () => {

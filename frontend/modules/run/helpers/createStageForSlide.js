@@ -1,5 +1,6 @@
 import getCache from "~/core/cache/helpers/getCache";
 import filter from 'lodash/filter';
+import find from 'lodash/find';
 import each from 'lodash/each';
 
 export default function createStageForSlide(slideRef) {
@@ -28,8 +29,11 @@ export default function createStageForSlide(slideRef) {
     blocksByRef[block.ref] = defaultBlockTracking;
   });
 
+  const slide = find(getCache('slides').data, { ref: slideRef });
+
   return {
     slideRef,
+    stemRef: slide?.stemRef || null,
     blocksByRef,
     isComplete: false,
     startedAt: new Date()
