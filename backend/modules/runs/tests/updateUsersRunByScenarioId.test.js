@@ -87,7 +87,6 @@ describe('updateUsersRunByScenarioId (in-memory mongo)', () => {
               stemRef: String(stemRef),
               stemNavigation: {
                 navigateToStemRef: String(navigateToStemRef),
-                branchingOptionId: String(branchingOptionId),
                 method: 'CONDITION',
                 items: [{
                   blockRef: String(blockRef),
@@ -113,7 +112,6 @@ describe('updateUsersRunByScenarioId (in-memory mongo)', () => {
     expect(stored.stages[0].stemNavigation).toBeUndefined();
     expect(String(stored.stages[1].stemRef)).toBe(String(stemRef));
     expect(String(stored.stages[1].stemNavigation.navigateToStemRef)).toBe(String(navigateToStemRef));
-    expect(String(stored.stages[1].stemNavigation.branchingOptionId)).toBe(String(branchingOptionId));
     expect(stored.stages[1].stemNavigation.method).toBe('CONDITION');
     const storedItem = stored.stages[1].stemNavigation.items[0];
     expect(String(storedItem.blockRef)).toBe(String(blockRef));

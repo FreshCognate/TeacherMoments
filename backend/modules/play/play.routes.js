@@ -89,7 +89,6 @@ export default [{
         navigateToSlide: Joi.string(),
         stemNavigation: Joi.object({
           navigateToStemRef: Joi.string(),
-          branchingOptionId: Joi.string().allow(null),
           method: Joi.string().valid('CONDITION', 'CONDITIONLESS', 'DEFAULT'),
           items: Joi.array().items({
             blockRef: Joi.string(),

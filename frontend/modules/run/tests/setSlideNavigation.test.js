@@ -22,7 +22,6 @@ const seed = (key, data) => {
 
 const stemNavigation = {
   navigateToStemRef: 'stem-2',
-  branchingOptionId: 'branching-option-1',
   method: 'CONDITION',
   items: [{
     blockRef: 'block-1',

@@ -76,7 +76,6 @@ describe('triggerStemBranching', () => {
       stemRef: 'stem-private',
       stemNavigation: {
         navigateToStemRef: 'stem-private',
-        branchingOptionId: 'option-private',
         method: 'CONDITION',
         items: [{
           blockRef: 'block-choice',
@@ -130,7 +129,6 @@ describe('triggerStemBranching', () => {
 
     const { stemNavigation } = setSlideNavigationMock.mock.calls[0][0];
     expect(stemNavigation.navigateToStemRef).toBe('stem-class');
-    expect(stemNavigation.branchingOptionId).toBe('option-class');
     expect(stemNavigation.method).toBe('CONDITIONLESS');
   });
 
@@ -145,7 +143,6 @@ describe('triggerStemBranching', () => {
 
     const { stemNavigation } = setSlideNavigationMock.mock.calls[0][0];
     expect(stemNavigation.navigateToStemRef).toBe('stem-class');
-    expect(stemNavigation.branchingOptionId).toBe('option-class');
     expect(stemNavigation.method).toBe('DEFAULT');
   });
 

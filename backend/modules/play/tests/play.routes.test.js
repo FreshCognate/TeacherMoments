@@ -10,7 +10,6 @@ const branchPointStage = {
   navigateToSlide: '6740a1f2c3b4d5e6f7a8c003',
   stemNavigation: {
     navigateToStemRef: '6740a1f2c3b4d5e6f7a8f002',
-    branchingOptionId: '6740a1f2c3b4d5e6f7a8f201',
     method: 'CONDITION',
     items: [{
       blockRef: '6740a1f2c3b4d5e6f7a8d002',

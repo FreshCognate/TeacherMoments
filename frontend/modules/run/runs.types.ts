@@ -28,7 +28,6 @@ export type StemNavigationItem = {
 
 export type StemNavigation = {
   navigateToStemRef: string,
-  branchingOptionId: string | null,
   method: StemNavigationMethod,
   items: StemNavigationItem[]
 }

@@ -200,11 +200,8 @@ export default async ({ stem, slide, router }: { stem: Stem, slide: Slide, route
 
   if (!firstSlideOfStem) return;
 
-  const targetBranchingOption = find(stem.branchingOptions, { stemRef: targetStem.ref });
-
   const stemNavigation: StemNavigation = {
     navigateToStemRef: targetStem.ref,
-    branchingOptionId: targetBranchingOption?._id || null,
     method,
     items: stemNavigationItems
   };

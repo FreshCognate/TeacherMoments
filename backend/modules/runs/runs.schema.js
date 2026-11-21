@@ -2,7 +2,6 @@ import mongoose, { Schema } from 'mongoose';
 
 const stemNavigationSchema = new Schema({
   navigateToStemRef: { type: mongoose.Schema.Types.ObjectId },
-  branchingOptionId: { type: mongoose.Schema.Types.ObjectId },
   method: { type: String, enum: ['CONDITION', 'CONDITIONLESS', 'DEFAULT'] },
   items: [{
     _id: false,
