@@ -1,6 +1,14 @@
+import { ThinkingLevel } from '@google/genai';
 import getGemini from './getGemini.js';
 
 const DEFAULTS = { quality: 'medium', stream: false, format: 'json' };
+
+// Thinking levels are set for speed. Flash-Lite's lowest-latency level is minimal;
+// Hydrogen defaults to high thinking, so it is held at low, its fastest level.
+const MODELS = {
+  medium: { model: 'gemini-3.5-flash-lite', thinkingLevel: ThinkingLevel.MINIMAL },
+  large: { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW }
+};
 
 export default (options) => {
   class Chat {
@@ -13,12 +21,14 @@ export default (options) => {
       const ai = getGemini();
 
       const { format, quality } = this.options;
-      const model = quality === 'medium' ? 'gemini-3.5-flash-lite' : 'gemini-3.7-flash';
+      const { model, thinkingLevel } = quality === 'medium' ? MODELS.medium : MODELS.large;
 
       const systemMessage = this.messages.find(m => m.role === 'system');
       const nonSystemMessages = this.messages.filter(m => m.role !== 'system');
 
-      const config = {};
+      const config = {
+        thinkingConfig: { thinkingLevel }
+      };
 
       if (systemMessage) {
         config.systemInstruction = systemMessage.content;
