@@ -170,6 +170,19 @@ class SlidePlayerContainer extends Component<SlidePlayerContainerProps, SlidePla
             text: 'Next',
             isDisabled: isSubmitting
           }
+        } else if (hasChildStems && isSubmitted && !activeSlide?.hasFeedback && isAbleToCompleteSlide) {
+          secondaryAction = {
+            action: 'BACK',
+            text: 'Back',
+            isActive: true,
+            isDisabled: isSubmitting
+          }
+          primaryAction = {
+            action: 'NEXT',
+            color: 'primary',
+            text: 'Next',
+            isDisabled: isSubmitting
+          }
         } else {
           secondaryAction = {
             action: 'BACK',
@@ -361,6 +374,8 @@ class SlidePlayerContainer extends Component<SlidePlayerContainerProps, SlidePla
       primaryAction,
       secondaryAction,
     } = this.getNavigationDetails();
+
+    console.log(primaryAction);
 
     const activeSlideStems = getActiveSlideStems({ activeSlideRef: activeSlide?.ref });
 
