@@ -138,7 +138,7 @@ export default async ({ cohortId, scenarioId, slideRef }) => withConnection(asyn
     });
   });
 
-  const agent = createAgent({ quality: 'medium' });
+  const agent = createAgent({ quality: 'large' });
 
   agent.addSystemMessage(`
     You are an educational analytics assistant helping facilitators understand participant responses.

@@ -3,11 +3,12 @@ import getGemini from './getGemini.js';
 
 const DEFAULTS = { quality: 'medium', stream: false, format: 'json' };
 
-// Thinking levels are set for speed. Flash-Lite's lowest-latency level is minimal;
-// Hydrogen defaults to high thinking, so it is held at low, its fastest level.
+// Chosen by accuracy first, then speed (model study, December 2026). Hydrogen
+// defaults to high thinking, so it is held at low; Carbon runs at its default.
 const MODELS = {
   medium: { model: 'gemini-3.5-flash-lite', thinkingLevel: ThinkingLevel.MINIMAL },
-  large: { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW }
+  large: { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW },
+  xlarge: { model: 'gemini-4-carbon', thinkingLevel: ThinkingLevel.MEDIUM }
 };
 
 export default (options) => {
@@ -20,8 +21,8 @@ export default (options) => {
     run = async () => {
       const ai = getGemini();
 
-      const { format, quality } = this.options;
-      const { model, thinkingLevel } = quality === 'medium' ? MODELS.medium : MODELS.large;
+      const { format, quality, schema } = this.options;
+      const { model, thinkingLevel } = MODELS[quality] || MODELS.large;
 
       const systemMessage = this.messages.find(m => m.role === 'system');
       const nonSystemMessages = this.messages.filter(m => m.role !== 'system');
@@ -36,6 +37,10 @@ export default (options) => {
 
       if (format === 'json') {
         config.responseMimeType = 'application/json';
+
+        if (schema) {
+          config.responseJsonSchema = schema;
+        }
       }
 
       const lastMessage = nonSystemMessages[nonSystemMessages.length - 1];
