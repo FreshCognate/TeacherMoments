@@ -1,6 +1,15 @@
+import { ThinkingLevel } from '@google/genai';
 import getGemini from './getGemini.js';
 
 const DEFAULTS = { quality: 'medium', stream: false, format: 'json' };
+
+// Chosen by accuracy first, then speed (model study, December 2026). Hydrogen
+// defaults to high thinking, so it is held at low; Carbon runs at its default.
+const MODELS = {
+  medium: { model: 'gemini-3.5-flash-lite', thinkingLevel: ThinkingLevel.MINIMAL },
+  large: { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW },
+  xlarge: { model: 'gemini-4-carbon', thinkingLevel: ThinkingLevel.MEDIUM }
+};
 
 export default (options) => {
   class Chat {
@@ -12,13 +21,15 @@ export default (options) => {
     run = async () => {
       const ai = getGemini();
 
-      const { format, quality } = this.options;
-      const model = quality === 'medium' ? 'gemini-3.5-flash-lite' : 'gemini-3.7-flash';
+      const { format, quality, schema } = this.options;
+      const { model, thinkingLevel } = MODELS[quality] || MODELS.large;
 
       const systemMessage = this.messages.find(m => m.role === 'system');
       const nonSystemMessages = this.messages.filter(m => m.role !== 'system');
 
-      const config = {};
+      const config = {
+        thinkingConfig: { thinkingLevel }
+      };
 
       if (systemMessage) {
         config.systemInstruction = systemMessage.content;
@@ -26,6 +37,10 @@ export default (options) => {
 
       if (format === 'json') {
         config.responseMimeType = 'application/json';
+
+        if (schema) {
+          config.responseJsonSchema = schema;
+        }
       }
 
       const lastMessage = nonSystemMessages[nonSystemMessages.length - 1];

@@ -1,9 +1,37 @@
 import createAgent from "../agents/helpers/createAgent.js";
 import each from 'lodash/each.js';
+import map from 'lodash/map.js';
+
+const getSchema = (conditions) => {
+  const conditionIds = map(conditions, (condition) => String(condition._id));
+
+  if (conditionIds.length === 0) return undefined;
+
+  return {
+    type: 'object',
+    properties: {
+      conditions: {
+        type: 'array',
+        minItems: conditionIds.length,
+        maxItems: conditionIds.length,
+        items: {
+          type: 'object',
+          properties: {
+            _id: { type: 'string', enum: conditionIds },
+            reasoning: { type: 'string' },
+            score: { type: 'number', minimum: 0, maximum: 1 }
+          },
+          required: ['_id', 'reasoning', 'score']
+        }
+      }
+    },
+    required: ['conditions']
+  };
+};
 
 export default async ({ stem, usersAnswer, conditions }) => {
 
-  const agent = createAgent({ quality: 'large' });
+  const agent = createAgent({ quality: 'xlarge', schema: getSchema(conditions) });
 
   let conditionsAsString = "";
 

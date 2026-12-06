@@ -48,7 +48,7 @@ describe('createAgent', () => {
   });
 
   describe('run', () => {
-    it('uses gemini-3.5-flash-lite for medium quality (the default)', async () => {
+    it('uses gemini-3.5-flash-lite at minimal thinking for medium quality (the default)', async () => {
       mockResponse('{"answer":"ok"}');
 
       const agent = createAgent();
@@ -57,11 +57,40 @@ describe('createAgent', () => {
       await agent.run();
 
       expect(createChatMock).toHaveBeenCalledWith(expect.objectContaining({
-        model: 'gemini-3.5-flash-lite'
+        model: 'gemini-3.5-flash-lite',
+        config: expect.objectContaining({ thinkingConfig: { thinkingLevel: 'MINIMAL' } })
       }));
     });
 
-    it('uses gemini-3.7-flash when quality is not medium', async () => {
+    it('uses gemini-4-hydrogen at low thinking for large quality', async () => {
+      mockResponse('{"answer":"ok"}');
+
+      const agent = createAgent({ quality: 'large' });
+      agent.addUserMessage('hi');
+
+      await agent.run();
+
+      expect(createChatMock).toHaveBeenCalledWith(expect.objectContaining({
+        model: 'gemini-4-hydrogen',
+        config: expect.objectContaining({ thinkingConfig: { thinkingLevel: 'LOW' } })
+      }));
+    });
+
+    it('uses gemini-4-carbon at medium thinking for xlarge quality', async () => {
+      mockResponse('{"answer":"ok"}');
+
+      const agent = createAgent({ quality: 'xlarge' });
+      agent.addUserMessage('hi');
+
+      await agent.run();
+
+      expect(createChatMock).toHaveBeenCalledWith(expect.objectContaining({
+        model: 'gemini-4-carbon',
+        config: expect.objectContaining({ thinkingConfig: { thinkingLevel: 'MEDIUM' } })
+      }));
+    });
+
+    it('falls back to gemini-4-hydrogen for an unknown quality', async () => {
       mockResponse('{"answer":"ok"}');
 
       const agent = createAgent({ quality: 'high' });
@@ -70,7 +99,7 @@ describe('createAgent', () => {
       await agent.run();
 
       expect(createChatMock).toHaveBeenCalledWith(expect.objectContaining({
-        model: 'gemini-3.7-flash'
+        model: 'gemini-4-hydrogen'
       }));
     });
 
@@ -88,6 +117,7 @@ describe('createAgent', () => {
       const callArgs = createChatMock.mock.calls[0][0];
 
       expect(callArgs.config).toEqual({
+        thinkingConfig: { thinkingLevel: 'MINIMAL' },
         systemInstruction: 'Be terse',
         responseMimeType: 'application/json'
       });
@@ -100,6 +130,32 @@ describe('createAgent', () => {
 
       // last message is sent via chat.sendMessage
       expect(sendMessageMock).toHaveBeenCalledWith({ message: 'latest' });
+    });
+
+    it('sends a schema as responseJsonSchema when format is json', async () => {
+      mockResponse('{"answer":"ok"}');
+      const schema = { type: 'object', properties: { answer: { type: 'string' } } };
+
+      const agent = createAgent({ schema });
+      agent.addUserMessage('hi');
+
+      await agent.run();
+
+      const callArgs = createChatMock.mock.calls[0][0];
+      expect(callArgs.config.responseMimeType).toBe('application/json');
+      expect(callArgs.config.responseJsonSchema).toEqual(schema);
+    });
+
+    it('sends no responseJsonSchema without a schema', async () => {
+      mockResponse('{"answer":"ok"}');
+
+      const agent = createAgent();
+      agent.addUserMessage('hi');
+
+      await agent.run();
+
+      const callArgs = createChatMock.mock.calls[0][0];
+      expect(callArgs.config.responseJsonSchema).toBeUndefined();
     });
 
     it('omits responseMimeType when format is text', async () => {

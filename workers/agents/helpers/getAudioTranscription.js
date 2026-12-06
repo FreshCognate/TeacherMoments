@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { ThinkingLevel } from '@google/genai';
 import getGemini from './getGemini.js';
 import downloadAsset from '../../helpers/downloadAsset.js';
 
@@ -39,6 +40,7 @@ Return the transcription in the following JSON format:
       }
     ],
     config: {
+      thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
       responseMimeType: 'application/json',
       responseSchema: {
         type: 'object',

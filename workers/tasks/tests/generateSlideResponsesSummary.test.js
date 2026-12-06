@@ -88,6 +88,7 @@ describe('generateSlideResponsesSummary (in-memory mongo)', () => {
 
     const result = await generateSlideResponsesSummary({ scenarioId: 's1', slideRef: 'sl1', cohortId });
 
+    expect(createAgentMock).toHaveBeenCalledWith({ quality: 'large' });
     expect(result).toEqual({
       overview: 'ov',
       sections: [],
