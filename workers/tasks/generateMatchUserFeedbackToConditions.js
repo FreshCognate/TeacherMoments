@@ -31,7 +31,7 @@ const getSchema = (conditions) => {
 
 export default async ({ stem, usersAnswer, conditions }) => {
 
-  const agent = createAgent({ quality: 'xlarge', schema: getSchema(conditions) });
+  const agent = createAgent({ quality: 'large', thinking: 'medium', schema: getSchema(conditions) });
 
   let conditionsAsString = "";
 

@@ -28,10 +28,10 @@ beforeEach(() => {
 });
 
 describe('generateMatchUserFeedbackToConditions', () => {
-  it('scores with the xlarge agent', async () => {
+  it('scores with the large agent at medium thinking', async () => {
     await generateMatchUserFeedbackToConditions({ stem: 'q', usersAnswer: 'a', conditions });
 
-    expect(createAgentMock).toHaveBeenCalledWith(expect.objectContaining({ quality: 'xlarge' }));
+    expect(createAgentMock).toHaveBeenCalledWith(expect.objectContaining({ quality: 'large', thinking: 'medium' }));
   });
 
   it('only allows the given condition ids, one score for each condition', async () => {
