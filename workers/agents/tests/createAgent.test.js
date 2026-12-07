@@ -76,17 +76,31 @@ describe('createAgent', () => {
       }));
     });
 
-    it('uses gemini-4-carbon at medium thinking for xlarge quality', async () => {
+    it('uses the thinking level a task asks for', async () => {
       mockResponse('{"answer":"ok"}');
 
-      const agent = createAgent({ quality: 'xlarge' });
+      const agent = createAgent({ quality: 'large', thinking: 'medium' });
       agent.addUserMessage('hi');
 
       await agent.run();
 
       expect(createChatMock).toHaveBeenCalledWith(expect.objectContaining({
-        model: 'gemini-4-carbon',
+        model: 'gemini-4-hydrogen',
         config: expect.objectContaining({ thinkingConfig: { thinkingLevel: 'MEDIUM' } })
+      }));
+    });
+
+    it('keeps the quality default for an unknown thinking level', async () => {
+      mockResponse('{"answer":"ok"}');
+
+      const agent = createAgent({ quality: 'large', thinking: 'extreme' });
+      agent.addUserMessage('hi');
+
+      await agent.run();
+
+      expect(createChatMock).toHaveBeenCalledWith(expect.objectContaining({
+        model: 'gemini-4-hydrogen',
+        config: expect.objectContaining({ thinkingConfig: { thinkingLevel: 'LOW' } })
       }));
     });
 
