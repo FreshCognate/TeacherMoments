@@ -151,7 +151,8 @@ export default WithRouter(WithCache(CohortUsersContainer, {
     transform: ({ data }: { data: { users: User[] } }) => data.users,
     getQuery: ({ props }: { props: CohortUsersContainerProps }) => {
       return {
-        cohortId: props.router.params.id
+        cohortId: props.router.params.id,
+        currentPage: 1
       }
     },
   },

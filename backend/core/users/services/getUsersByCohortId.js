@@ -36,7 +36,7 @@ export default async (props, options, context) => {
 
   const totalPages = getTotalPages(count);
 
-  const users = await models.User.find(search, null, searchOptions).sort('lastName');
+  const users = await models.User.find(search, null, searchOptions).sort('lastName _id');
 
   return {
     users,
