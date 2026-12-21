@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import mongoose from 'mongoose';
+import times from 'lodash/times.js';
+import map from 'lodash/map.js';
+import uniq from 'lodash/uniq.js';
 import { setupMongo } from '../../../../tests/with-mongo.js';
 import getUsersByCohortId from '../services/getUsersByCohortId.js';
 
@@ -33,6 +36,23 @@ describe('getUsersByCohortId (in-memory mongo)', () => {
 
     const result = await getUsersByCohortId({ cohortId }, { searchValue: 'sam' }, { models: db.models, user: { role: 'ADMIN' } });
     expect(result.users.map((u) => u.email)).toEqual(['sam@x.com']);
+  });
+
+  it('shows every participant once across the pages when none of them have a last name', async () => {
+    await db.models.User.insertMany(times(45, (index) => ({
+      email: `participant${index}@x.com`,
+      role: 'PARTICIPANT',
+      cohorts: [{ cohort: cohortId }]
+    })));
+
+    const emails = [];
+    for (const currentPage of [1, 2, 3]) {
+      const result = await getUsersByCohortId({ cohortId }, { currentPage }, { models: db.models, user: { role: 'ADMIN' } });
+      emails.push(...map(result.users, 'email'));
+    }
+
+    expect(emails).toHaveLength(45);
+    expect(uniq(emails)).toHaveLength(45);
   });
 
   it('returns users, count, currentPage and totalPages', async () => {
