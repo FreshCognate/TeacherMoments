@@ -3,12 +3,18 @@ import getGemini from './getGemini.js';
 
 const DEFAULTS = { quality: 'medium', stream: false, format: 'json' };
 
-// Chosen by accuracy first, then speed (model study, December 2026). Hydrogen
-// defaults to high thinking, so it is held at low; Carbon runs at its default.
+// Chosen in the model study (December 2026). Hydrogen defaults to high
+// thinking, so it is held at low unless a task asks for more with `thinking`.
 const MODELS = {
   medium: { model: 'gemini-3.5-flash-lite', thinkingLevel: ThinkingLevel.MINIMAL },
-  large: { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW },
-  xlarge: { model: 'gemini-4-carbon', thinkingLevel: ThinkingLevel.MEDIUM }
+  large: { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW }
+};
+
+const THINKING = {
+  minimal: ThinkingLevel.MINIMAL,
+  low: ThinkingLevel.LOW,
+  medium: ThinkingLevel.MEDIUM,
+  high: ThinkingLevel.HIGH
 };
 
 export default (options) => {
@@ -21,8 +27,9 @@ export default (options) => {
     run = async () => {
       const ai = getGemini();
 
-      const { format, quality, schema } = this.options;
-      const { model, thinkingLevel } = MODELS[quality] || MODELS.large;
+      const { format, quality, schema, thinking } = this.options;
+      const { model, thinkingLevel: defaultThinkingLevel } = MODELS[quality] || MODELS.large;
+      const thinkingLevel = THINKING[thinking] || defaultThinkingLevel;
 
       const systemMessage = this.messages.find(m => m.role === 'system');
       const nonSystemMessages = this.messages.filter(m => m.role !== 'system');
